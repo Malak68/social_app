@@ -34,5 +34,6 @@ export const generalfields={
         .max(30,{error:"username must be at most 30 characters"}),
         email:z.email({error:"invalid email address"}),
         password:z.string(),
-        confirmpassword:z.string()
-}
+        confirmpassword:z.string(),
+        otp:z.string().regex(/^\d{6}$/)
+};

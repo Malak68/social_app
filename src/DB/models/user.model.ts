@@ -1,4 +1,4 @@
-import { model, models, Schema, Types } from "mongoose";
+import { HydratedDocument, model, models, Schema, Types } from "mongoose";
 import { VIRTUAL } from "sequelize";
 import { date, minLength, string } from "zod";
 import { required } from "zod/v4/core/util.cjs";
@@ -64,3 +64,4 @@ userSchema.virtual("username").set(function(value:string){
     return `${this.firstName} ${this.lastName}`;
 })
 export const usermodel=models.USER || model("user",userSchema)
+export type HuserDocument=HydratedDocument<IUser>

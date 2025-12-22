@@ -7,6 +7,13 @@ export const loginschema={
          password:generalfields.password,
        
     })};
+    export const confirmEmailSchema={
+    body:z.strictObject({
+       email:generalfields.email,
+         otp:generalfields.otp,
+       
+    })};
+
 
 export const signupschema={
     body:loginschema.body.extend({ username:generalfields.username,
