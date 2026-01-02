@@ -23,6 +23,7 @@ export interface IUser {
   email: string;
   confirmEmailOTP?: string;
   confirmedAt?: Date;
+  ChangedCredentialsTime:Date,
 
   password: string;
   resetPasswordOTP?: string;
@@ -42,6 +43,7 @@ export const userSchema=new Schema<IUser>(
         email:{Type:String,required:true,unique:true},
         confirmEmailOTP:String,
         confirmedAt:Date,
+        ChangedCredentialsTime:Date,
         password:{Type:String,required:true},
         resetPasswordOTP:String,
          phone:String,

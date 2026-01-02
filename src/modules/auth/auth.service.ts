@@ -13,7 +13,7 @@ import { compareHash, generateHash } from "../../utils/security/hash";
 import { generateotp } from "../../utils/generateOtp";
 import { emailEvent } from "../../utils/events/email.events";
 import { IconfirmEmaildto } from "./auth.dto";
-import { generateToken } from "../../utils/security/token";
+import { creatlogincredentials, generateToken } from "../../utils/security/token";
 
 
 class AuthenticationService{
@@ -50,14 +50,9 @@ login=async (req:Request,res:Response)=>{
  if(!user.confirmedAt) throw new BadRequestException("verify your account");
  if(!await compareHash(password,user.password))
   throw new BadRequestException("invalid  password");
-const accesstoken =await generateToken({payload:{_id:user.id},
-secret:"jhgotrhgikjgo",options:{expiresin:3600}});
 
-
-const refreshtoken =await generateToken({payload:{_id:user.id},
-secret:"uhihgntoii",options:{expiresin:3600}});
-
-   res.status(200).json({message:"user loggedin successfully",data:{accesstoken,refreshtoken}});
+  const credentials=await creatlogincredentials(user);
+   res.status(200).json({message:"user loggedin successfully",credentials});
 }
 
 confirmemail=async(req:Request,res:Response):Promise<Response>=>

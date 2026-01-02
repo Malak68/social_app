@@ -25,6 +25,16 @@ export class ConfligException extends ApplicationException{
         super(message,409,options)
     }
 }
+export class unauthorizedException extends ApplicationException{
+    constructor(message:string,options?:ErrorOptions){
+        super(message,401,options)
+    }}
+
+export class forbiddenException extends ApplicationException{
+    constructor(message:string,options?:ErrorOptions){
+        super(message,403,options)
+    }
+}
 export const GlobalErrorHandler=(err:IError,req:Request,res:Response,next:NextFunction)=>{
         return res.status(err.statusCode || 500)
         .json({message:err.message ||"something went wrong",
