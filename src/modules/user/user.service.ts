@@ -7,7 +7,7 @@ import { logoutdto } from "./user.dto";
 import { creatRevokedToken, logoutEnum } from "../../utils/security/token";
 import { number } from "zod";
 import { UpdateQuery } from "mongoose";
-import { uploadfile, uploadfiles, uploadlargefile } from "../../utils/multer/s3.config";
+import { createpresignedUrl, uploadfile, uploadfiles, uploadlargefile } from "../../utils/multer/s3.config";
 
  class Userservice {
     private usermodel=new UserRepository(usermodel);
@@ -40,10 +40,10 @@ import { uploadfile, uploadfiles, uploadlargefile } from "../../utils/multer/s3.
 
 
     profileImage=async(req:Request,res:Response):Promise<Response>=>
-    {    const key = await uploadfile({path:`users/${req.decoded?.id}`,file:req.file as
-    Express.Multer.File});
-    const key = await uploadlargefile({path:`users/${req.decoded?.id}`,file:req.file as
-    Express.Multer.File})
+    {    const{contentType,originalname}:{contentType:string,originalname:string}=req.body;
+    const {url,key}=await createpresignedUrl({
+        contentType,originalname
+    })
     await this._userModel.updateone({
         filter:{_id:req.decoded?._id},
         update:{
@@ -62,7 +62,7 @@ import { uploadfile, uploadfiles, uploadlargefile } from "../../utils/multer/s3.
         files:req.files as Express.Multer.File[],
         path:`users/${req.decoded?._id}/cover`,
     })
-        return res.status(200).json({message:"done",key})
+        return res.status(200).json({message:"done",urls})
     }
  }
  export  default new Userservice();

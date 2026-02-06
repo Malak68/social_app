@@ -16,4 +16,5 @@ export const sendEmail = async (data: Mail.Options) => {
   });
 
   console.log("Message sent: %s", info.messageId);
+  console.log(info.messageId);
 };

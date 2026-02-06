@@ -22,6 +22,7 @@ constructor(){}
 signup=async(req:Request,res:Response): Promise<Response>=>{
    
 const {username,email,password}:ISignupDto=req.body;
+
 const checkuser=await this._Usermodel.findone({
   filter:{email},
   select:"email",
@@ -71,5 +72,6 @@ confirmemail=async(req:Request,res:Response):Promise<Response>=>
    filter:{email},
    update:{confirmedAt:new Date(),$unset:{confirmemailotp:true}}
   })
-}}
+}};
+
 export default new AuthenticationService;

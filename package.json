@@ -12,6 +12,7 @@
   "description": "",
   "dependencies": {
     "@aws-sdk/lib-storage": "^3.962.0",
+    "@aws-sdk/s3-request-presigner": "^3.980.0",
     "bcrypt": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^7.0.12",
