@@ -19,5 +19,7 @@ router.post("/convert_image",authentication(tokentypeEnum.ACCESS,[RoleEnum.USER]
     validation:[...fileValidation.images],storageApproach:storageEnum.MEMORY,maxsizeMB:3,
 }).single("attachments"),array.convertImage
 );
+router.get("/userId:friend-request",authentication(tokentypeEnum.ACCESS),userService.getprofile);
+
 
 export default router;

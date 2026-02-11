@@ -6,6 +6,7 @@ import rateLimit from"express-rate-limit";
 import {config} from"dotenv";
 import path from"node:path";
 import { BadRequestException, GlobalErrorHandler } from "./utils/response/err.response";
+import { Server}from"socket.io";
 
 config({path:path.resolve("./config/.env.dev")});
 import authRouter from"./modules/auth/auth.controller";
@@ -15,8 +16,11 @@ import connectDB from "./DB/connection";
 import { createGetpresignedUrl, deletefile, deletefiles, getFile } from "./utils/multer/s3.config";
 import { promisify } from "node:util";
 import { pipeline } from "node:stream";
-import { GenderEnum, usermodel, usermodel } from "./DB/models/user.model";
+import { GenderEnum, HuserDocument, usermodel, usermodel } from "./DB/models/user.model";
 import { UserRepository } from "./DB/repository/user.repository";
+import { Socket } from "node:dgram";
+import { decodedtoken, tokentypeEnum } from "./utils/security/token";
+import{chatRouter} from"./modules/chat/chat.controller";
 const createS3writestreampipe=promisify(pipeline);
 const limiter=rateLimit({
     windowMs:15*60*1000,
@@ -63,6 +67,7 @@ export const bootstrap=()=>{
     app.use("/api/auth",authRouter);
     app.use("/api/post",postRouter);
     app.use("/api/user",userRouter);
+     app.use("/api/chat",chatRouter);
     app.get("/uploads/pre-signed/*path",(req,res)=>{
        
         const path=req.params as unknown as {path:string[]};
@@ -83,29 +88,61 @@ export const bootstrap=()=>{
     })
     app.use(GlobalErrorHandler);
 
-    app.listen(port,()=>{
+   
+   
+
+   const httpserver= app.listen(port,()=>{
         console.log("server is running");
-    })
+    });
+     const io=new Server(httpserver,{cors:{origin:"*"},});
+
+interface IAuthSocket extends Socket{
+  credentials?:{
+    user:Partial<HuserDocument>;
+    decoded:JwtPayload;
+  }
+  
+
+     };
+     const connectedsockets= new Map<string,string>();
+     io.use( async(socket:IAuthSocket,next)=>{
+        try{ const{user,decoded}=await decodedtoken({authorization:socket.handshake.auth.authorization,
+            tokentype:tokentypeEnum.ACCESS
+        });
+        
+        console.log({user,decoded});
+        const usertabs=connectedsockets.get(user._id.toString()) || [];
+        usertabs.push(socket.id);
+        connectedsockets.set(user._id.toString(),socket.id)
+
+        }catch(error:any)
+        {  next(error);
+
+        }
+       
+     });
+     io.on("connection",(socket)=>{
+        let connectedSocket:String[]=[];
+        connectedSocket.push(socket.id);
+        // io.to(connectedSockets[connectedSockets.length - 3] as string).emit(
+    //   "product",
+    //   { id: 1, this: "product1", price: 14451 },
+    //   (res: Response) => {
+    //     console.log(res);
+    //   },
+    // );
+        console.log(socket);
+        socket.on("say hii",(data,callback)=>{
+            console.log({data});
+            callback("hi from backend i received all data")
+        })
+        io.emit("product",{id:1,title:"app laptop",price:300000})
+        socket.on("disconnect",()=>{console.log(`logout from:${socket.id}`)})
+     });
+     io.of("/admin").on("connection",(socket)=>{
+        console.log("admin connection",socket.id)
+     })
 }
 
-async function user(){
-try{/*
-    const user=new usermodel({
-        username:"test test",
-        email:`${Date.now()}@gmail.com`,
-        password:"134njhi"
-    });
-         await user.save({validateBeforeSave:true})
-         user.lastName="ali";*/
-         const Usermodel=new UserRepository(usermodel);
-         const user=await usermodel.insertMany({data:[{username:""}]});
-         console.log({results:user});
-         
-       
-          
-}
-catch(error)
-{
-console.log(error)
-}}
+
 export default bootstrap();
